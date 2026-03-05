@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import 'fortune_wheel_screen.dart';
 
 /// The landing page of the app.
@@ -14,15 +15,11 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Colors.deepPurple.shade900,
-              Colors.indigo.shade900,
-              Colors.black,
-            ],
+            colors: [AppColors.surfaceLight, AppColors.backgroundLight],
           ),
         ),
         child: SafeArea(
@@ -36,14 +33,14 @@ class HomeScreen extends StatelessWidget {
               // Title
               ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
-                  colors: [Colors.amberAccent, Colors.orangeAccent],
+                  colors: [AppColors.primary, AppColors.darkOrchid],
                 ).createShader(bounds),
                 child: const Text(
                   'Fortune Wheel',
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: Colors.white, // masked by ShaderMask
                     letterSpacing: 2,
                   ),
                 ),
@@ -53,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                 'Spin to win amazing rewards!',
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.white.withAlpha(180),
+                  color: AppColors.darkPrimary.withAlpha(160),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -69,8 +66,8 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amberAccent.shade700,
-                  foregroundColor: Colors.black87,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 36,
                     vertical: 18,
@@ -78,8 +75,8 @@ class HomeScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  elevation: 8,
-                  shadowColor: Colors.amberAccent.withAlpha(120),
+                  elevation: 6,
+                  shadowColor: AppColors.primary.withAlpha(100),
                   textStyle: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

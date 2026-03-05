@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/weighted_selector.dart';
 import '../models/option_model.dart';
+import '../theme/app_colors.dart';
 import '../widgets/result_dialog.dart';
 import '../widgets/wheel_painter.dart';
 
@@ -28,32 +29,39 @@ class FortuneWheelScreen extends StatefulWidget {
 class _FortuneWheelScreenState extends State<FortuneWheelScreen>
     with SingleTickerProviderStateMixin {
   // ── Options ──────────────────────────────────────────────────────────
-  final List<WheelOption> _options = const [
-    WheelOption(
-      id: 1,
-      title: 'Reward A',
-      weight: 0.50,
-      color: Color(0xFFE53935),
-    ),
-    WheelOption(
-      id: 2,
-      title: 'Reward B',
-      weight: 0.25,
-      color: Color(0xFF8E24AA),
-    ),
-    WheelOption(
-      id: 3,
-      title: 'Reward C',
-      weight: 0.15,
-      color: Color(0xFF1E88E5),
-    ),
-    WheelOption(
-      id: 4,
-      title: 'Reward D',
-      weight: 0.10,
-      color: Color(0xFF43A047),
-    ),
+  // Colors are picked at random from AppColors.wheelSegments each time the
+  // screen is created, so adding more options requires no extra color work.
+  late final List<WheelOption> _options;
+
+  /// Builds the raw option definitions (without colors).
+  static const List<({int id, String title, double weight})> _rawOptions = [
+    (id: 1, title: 'Reward A', weight: 0.50),
+    (id: 2, title: 'Reward B', weight: 0.25),
+    (id: 3, title: 'Reward C', weight: 0.15),
+    (id: 4, title: 'Reward D', weight: 0.05),
+    (id: 5, title: 'Reward E', weight: 0.05),
   ];
+
+  /// Assigns a random color from [AppColors.wheelSegments] to each option.
+  /// Adjacent segments are guaranteed to have different colors.
+  List<WheelOption> _buildOptionsWithColors(Random rng) {
+    final palette = AppColors.wheelSegments;
+    int? prevIndex;
+    return _rawOptions.map((o) {
+      // Pick a random index that differs from the previous segment's index.
+      int colorIndex;
+      do {
+        colorIndex = rng.nextInt(palette.length);
+      } while (colorIndex == prevIndex);
+      prevIndex = colorIndex;
+      return WheelOption(
+        id: o.id,
+        title: o.title,
+        weight: o.weight,
+        color: palette[colorIndex],
+      );
+    }).toList();
+  }
 
   // ── Animation ────────────────────────────────────────────────────────
   late final AnimationController _controller;
@@ -66,9 +74,9 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
   @override
   void initState() {
     super.initState();
+    _options = _buildOptionsWithColors(_random);
     _controller = AnimationController(
       vsync: this,
-      // Duration will be set per-spin for variety.
       duration: const Duration(seconds: 5),
     );
   }
@@ -88,25 +96,11 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
     final winnerIndex = weightedSelect(_options, _random);
 
     // 2️⃣  Compute target angle.
-    //
-    //     Each segment spans an equal arc of (2π / N).
-    //     The pointer sits at the TOP of the wheel (angle = −π/2 in
-    //     standard math coordinates, but we draw from −π/2 already).
-    //
-    //     Because the wheel *rotates clockwise* as the angle increases,
-    //     to land on segment `i` we need the wheel's rotation to place
-    //     segment `i` under the pointer.
-    //
-    //     Segment i occupies angles [i * segmentAngle, (i+1) * segmentAngle).
-    //     We pick a random spot within that segment for a natural look.
     final segmentAngle = 2 * pi / _options.length;
     final segmentCenter =
         segmentAngle * winnerIndex + _random.nextDouble() * segmentAngle;
 
-    // We want the pointer (top, 0 rad at our drawing origin) to align
-    // with that segment. Wheel rotation is *subtracted* from segment
-    // positions, so target = full_turns + (2π − segmentCenter).
-    final fullTurns = (5 + _random.nextInt(4)) * 2 * pi; // 5-8 full turns
+    final fullTurns = (5 + _random.nextInt(4)) * 2 * pi;
     final targetAngle = _currentAngle + fullTurns + (2 * pi - segmentCenter);
 
     // 3️⃣  Random duration for variety (4–7 seconds).
@@ -121,10 +115,8 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
 
     _controller.reset();
     _controller.forward();
-
     _controller.addStatusListener(_onAnimationStatus);
 
-    // Store reference to show result when done.
     _pendingWinnerIndex = winnerIndex;
   }
 
@@ -136,7 +128,6 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
       _currentAngle = _animation.value % (2 * pi);
       setState(() => _isSpinning = false);
 
-      // Show result dialog.
       _showResult(_options[_pendingWinnerIndex]);
     }
   }
@@ -147,7 +138,6 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
       barrierDismissible: false,
       builder: (_) => ResultDialog(winner: winner),
     ).then((_) {
-      // Reset wheel angle after returning from the dialog.
       setState(() => _currentAngle = 0.0);
     });
   }
@@ -159,15 +149,11 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Colors.deepPurple.shade900,
-              Colors.indigo.shade900,
-              Colors.black,
-            ],
+            colors: [AppColors.surfaceLight, AppColors.backgroundLight],
           ),
         ),
         child: SafeArea(
@@ -177,7 +163,7 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
               const SizedBox(height: 24),
               ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
-                  colors: [Colors.amberAccent, Colors.orangeAccent],
+                  colors: [AppColors.primary, AppColors.darkOrchid],
                 ).createShader(bounds),
                 child: const Text(
                   'Spin the Wheel!',
@@ -194,7 +180,7 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
                 'Tap the button to try your luck',
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.white.withAlpha(150),
+                  color: AppColors.darkPrimary.withAlpha(140),
                 ),
               ),
 
@@ -251,19 +237,19 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
                       gradient: _isSpinning
                           ? LinearGradient(
                               colors: [
-                                Colors.grey.shade700,
-                                Colors.grey.shade600,
+                                AppColors.africanViolet.withAlpha(120),
+                                AppColors.africanViolet.withAlpha(100),
                               ],
                             )
                           : const LinearGradient(
-                              colors: [Colors.amberAccent, Colors.orangeAccent],
+                              colors: [AppColors.primary, AppColors.darkOrchid],
                             ),
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: _isSpinning
                           ? []
                           : [
                               BoxShadow(
-                                color: Colors.amberAccent.withAlpha(100),
+                                color: AppColors.primary.withAlpha(80),
                                 blurRadius: 20,
                                 spreadRadius: 2,
                               ),
@@ -275,7 +261,9 @@ class _FortuneWheelScreenState extends State<FortuneWheelScreen>
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 2,
-                        color: _isSpinning ? Colors.white54 : Colors.black87,
+                        color: _isSpinning
+                            ? AppColors.darkPrimary.withAlpha(120)
+                            : Colors.white,
                       ),
                     ),
                   ),
@@ -303,20 +291,19 @@ class _PointerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.amberAccent
+      ..color = AppColors.primary
       ..style = PaintingStyle.fill;
 
     final shadowPaint = Paint()
-      ..color = Colors.black38
+      ..color = AppColors.darkPrimary.withAlpha(60)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
 
     final path = Path()
-      ..moveTo(size.width / 2, size.height) // bottom center (tip)
-      ..lineTo(0, 0) // top left
-      ..lineTo(size.width, 0) // top right
+      ..moveTo(size.width / 2, size.height)
+      ..lineTo(0, 0)
+      ..lineTo(size.width, 0)
       ..close();
 
-    // Draw shadow first, then the triangle.
     canvas.drawPath(path.shift(const Offset(1, 2)), shadowPaint);
     canvas.drawPath(path, paint);
   }

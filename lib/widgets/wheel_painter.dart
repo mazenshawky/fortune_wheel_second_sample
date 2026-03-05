@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../models/option_model.dart';
+import '../theme/app_colors.dart';
 
 /// Custom painter that draws the fortune wheel.
 ///
@@ -23,7 +24,7 @@ class WheelPainter extends CustomPainter {
 
     // Draw each segment.
     for (int i = 0; i < options.length; i++) {
-      final startAngle = i * segmentAngle - pi / 2; // start from top
+      final startAngle = i * segmentAngle - pi / 2;
 
       // --- Segment arc ---
       final paint = Paint()
@@ -40,9 +41,9 @@ class WheelPainter extends CustomPainter {
 
       // --- Segment border ---
       final borderPaint = Paint()
-        ..color = Colors.white.withAlpha(80)
+        ..color = Colors.white.withAlpha(100)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
+        ..strokeWidth = 2.5;
 
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
@@ -58,7 +59,7 @@ class WheelPainter extends CustomPainter {
 
     // --- Outer ring ---
     final outerRingPaint = Paint()
-      ..color = Colors.white.withAlpha(40)
+      ..color = AppColors.darkPrimary.withAlpha(50)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6;
     canvas.drawCircle(center, radius, outerRingPaint);
@@ -66,12 +67,12 @@ class WheelPainter extends CustomPainter {
     // --- Center hub ---
     final hubGradient = Paint()
       ..shader = RadialGradient(
-        colors: [Colors.white, Colors.grey.shade300],
+        colors: [Colors.white, AppColors.africanViolet.withAlpha(60)],
       ).createShader(Rect.fromCircle(center: center, radius: 22));
     canvas.drawCircle(center, 22, hubGradient);
 
     final hubBorder = Paint()
-      ..color = Colors.white
+      ..color = AppColors.primary.withAlpha(120)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawCircle(center, 22, hubBorder);
@@ -87,7 +88,6 @@ class WheelPainter extends CustomPainter {
     WheelOption option,
   ) {
     final midAngle = startAngle + sweepAngle / 2;
-    // Position the text at ~60 % of the radius from center.
     final textRadius = radius * 0.6;
     final textCenter = Offset(
       center.dx + textRadius * cos(midAngle),
@@ -101,14 +101,13 @@ class WheelPainter extends CustomPainter {
           color: Colors.white,
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+          shadows: [Shadow(color: Colors.black26, blurRadius: 3)],
         ),
       ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
     )..layout(maxWidth: radius * 0.5);
 
-    // Rotate the text so it aligns with the segment direction.
     canvas.save();
     canvas.translate(textCenter.dx, textCenter.dy);
     canvas.rotate(midAngle + pi / 2);

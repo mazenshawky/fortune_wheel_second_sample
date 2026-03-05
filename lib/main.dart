@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   runApp(const FortuneWheelApp());
@@ -15,9 +16,10 @@ class FortuneWheelApp extends StatelessWidget {
       title: 'Fortune Wheel',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        colorSchemeSeed: Colors.deepPurple,
+        brightness: Brightness.light,
+        colorSchemeSeed: AppColors.primary,
         useMaterial3: true,
+        scaffoldBackgroundColor: AppColors.backgroundLight,
         fontFamily: 'Roboto',
       ),
       home: const HomeScreen(),
